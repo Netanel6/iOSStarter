@@ -38,6 +38,9 @@ Firebase is intentionally optional, not installed in this starter. Follow docs/F
 when adopting for the vehicle logbook. No vehicle-specific code is included.
 
 ## Validation status
-Core tests, XcodeGen generation and the unsigned iOS simulator build passed on macos-15\nin [GitHub Actions run 47434853027](https://github.com/Netanel6/iOSStarter/actions/runs/47434853027),\nfor code commit 34ce5c9. No interactive simulator session, UI automation or physical-device\ntesting has been performed. Those checks remain necessary before product use.
+Core tests, XcodeGen generation and the unsigned iOS simulator build passed on macos-15
+in [GitHub Actions run 47434853027](https://github.com/Netanel6/iOSStarter/actions/runs/47434853027),
+for code commit 34ce5c9. No interactive simulator session, UI automation or physical-device
+testing has been performed. Those checks remain necessary before product use.
 
 See docs/ARCHITECTURE.md, docs/FIREBASE.md and AGENTS.md.
