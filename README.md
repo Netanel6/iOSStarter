@@ -43,8 +43,11 @@ when adopting for the vehicle logbook. No vehicle-specific code is included.
 Core tests, XcodeGen generation and the unsigned iOS simulator build passed on macos-15
 in [GitHub Actions run 47434853027](https://github.com/Netanel6/iOSStarter/actions/runs/47434853027),
 for code commit 34ce5c9. That run used the runner's default Xcode and Homebrew XcodeGen.
-The pinned Xcode 26.3 and XcodeGen 2.49.1 (SHA-256 verified) in CI and the new
-RemoteCatalogRepository tests have not yet passed in CI; that status is pending the first run of this change. No interactive simulator session, UI automation or physical-device
+For code commit 65f30f2 (Swift 6 language mode, pinned Xcode 26.3, pinned XcodeGen 2.49.1 with
+SHA-256 check, RemoteCatalogRepository tests), CI `validate` passed in GitHub Actions runs
+[48808531480](https://github.com/Netanel6/iOSStarter/actions/runs/48808531480) and
+[48808548812](https://github.com/Netanel6/iOSStarter/actions/runs/48808548812):
+swift test, XcodeGen generation and the unsigned simulator build all succeeded. No interactive simulator session, UI automation or physical-device
 testing has been performed. Those checks remain necessary before product use.
 
 See docs/ARCHITECTURE.md, docs/FIREBASE.md and AGENTS.md.
