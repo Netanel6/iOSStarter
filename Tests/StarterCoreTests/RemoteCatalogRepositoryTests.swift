@@ -4,8 +4,8 @@ import XCTest
 /// Intercepts requests made by a URLSession configured with this protocol.
 /// Tests set `handler` before each request; tests in this class run serially.
 final class StubURLProtocol: URLProtocol {
-    static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
-    static var lastRequest: URLRequest?
+    nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+    nonisolated(unsafe) static var lastRequest: URLRequest?
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
