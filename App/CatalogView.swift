@@ -1,27 +1,5 @@
 import SwiftUI
-import Observation
 import StarterCore
-
-@MainActor @Observable
-final class CatalogModel {
-    enum State { case idle, loading, loaded([CatalogItem]), failed }
-    private(set) var state: State = .idle
-    private let repository: any CatalogRepository
-    init(repository: any CatalogRepository) { self.repository = repository }
-    func load() async {
-        if case .loading = state { return }
-        state = .loading
-        do {
-            let items = try await repository.items()
-            try Task.checkCancellation()
-            state = .loaded(items)
-        } catch is CancellationError {
-            state = .idle
-        } catch {
-            state = Task.isCancelled ? .idle : .failed
-        }
-    }
-}
 
 struct CatalogView: View {
     @State private var model: CatalogModel
