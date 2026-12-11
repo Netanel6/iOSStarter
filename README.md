@@ -5,7 +5,9 @@ Native iOS 17+, Swift Observation, NavigationStack, async/await, injected reposi
 removable offline catalog, appearance settings and macOS CI.
 
 ## Run on a Mac
-Install Xcode 15+ and select its command-line tools. Install XcodeGen:
+Install Xcode 26.3 or later and select its command-line tools. Apps uploaded to App Store
+Connect must be built with Xcode 26+ and the iOS 26 SDK. CI pins `/Applications/Xcode_26.3.app`
+on macos-15. Install XcodeGen (CI pins 2.49.1; a newer version may generate a different project):
 
 ```sh
 brew install xcodegen
@@ -40,7 +42,9 @@ when adopting for the vehicle logbook. No vehicle-specific code is included.
 ## Validation status
 Core tests, XcodeGen generation and the unsigned iOS simulator build passed on macos-15
 in [GitHub Actions run 47434853027](https://github.com/Netanel6/iOSStarter/actions/runs/47434853027),
-for code commit 34ce5c9. No interactive simulator session, UI automation or physical-device
+for code commit 34ce5c9. That run used the runner's default Xcode and Homebrew XcodeGen.
+The pinned Xcode 26.3 and XcodeGen 2.49.1 (SHA-256 verified) in CI and the new
+RemoteCatalogRepository tests have not yet passed in CI; that status is pending the first run of this change. No interactive simulator session, UI automation or physical-device
 testing has been performed. Those checks remain necessary before product use.
 
 See docs/ARCHITECTURE.md, docs/FIREBASE.md and AGENTS.md.
