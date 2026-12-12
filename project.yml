@@ -26,6 +26,8 @@ targets:
         product: CatalogFeature
       - package: StarterCore
         product: SettingsFeature
+      - package: StarterCore
+        product: DesignSystem
 schemes:
   iOSStarter:
     build:

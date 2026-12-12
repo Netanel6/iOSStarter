@@ -1,5 +1,6 @@
 import SwiftUI
 import CatalogFeature
+import DesignSystem
 
 struct CatalogView: View {
     @State private var store: CatalogStore
@@ -12,16 +13,17 @@ struct CatalogView: View {
                 switch store.state.content {
                 case .loading: ProgressView("Loading")
                 case .failed:
-                    VStack(spacing: 16) {
-                        ContentUnavailableView("Unable to load", systemImage: "wifi.exclamationmark", description: Text("Please try again."))
-                        Button("Retry") { Task { await store.send(.retryTapped) } }.buttonStyle(.borderedProminent)
-                    }
+                    RetryableErrorView(
+                        title: "Unable to load",
+                        message: "Please try again.",
+                        systemImage: "wifi.exclamationmark"
+                    ) { Task { await store.send(.retryTapped) } }
                 case .empty:
                     ContentUnavailableView("No items", systemImage: "tray")
                 case .loaded(let items):
                     List(items) { item in
                         NavigationLink(value: item) {
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Spacing.small) {
                                 Text(item.title).font(.headline)
                                 Text(item.summary).font(.subheadline).foregroundStyle(.secondary)
                             }.padding(.vertical, 4)
@@ -32,7 +34,7 @@ struct CatalogView: View {
             .navigationTitle("Catalog")
             .navigationDestination(for: CatalogItem.self) { item in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: Spacing.medium) {
                         Image(systemName: "shippingbox").font(.largeTitle).accessibilityHidden(true)
                         Text(item.summary)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding()
