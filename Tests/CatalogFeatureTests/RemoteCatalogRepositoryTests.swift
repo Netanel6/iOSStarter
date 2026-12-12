@@ -1,5 +1,5 @@
 import XCTest
-@testable import StarterCore
+@testable import CatalogFeature
 
 /// Intercepts requests made by a URLSession configured with this protocol.
 /// Tests set `handler` before each request; tests in this class run serially.

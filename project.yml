@@ -23,6 +23,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
     dependencies:
       - package: StarterCore
+        product: CatalogFeature
 schemes:
   iOSStarter:
     build:

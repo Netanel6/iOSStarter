@@ -1,5 +1,5 @@
 import SwiftUI
-import StarterCore
+import CatalogFeature
 
 @main
 struct StarterApp: App {

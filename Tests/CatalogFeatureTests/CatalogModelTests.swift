@@ -1,5 +1,5 @@
 import XCTest
-@testable import StarterCore
+@testable import CatalogFeature
 
 private struct StubRepository: CatalogRepository {
     let result: Result<[CatalogItem], Error>

@@ -1,6 +1,6 @@
 import Observation
 
-/// Presentation state for a catalog. Lives in StarterCore so its state and cancellation
+/// Presentation state for a catalog. Lives in CatalogFeature so its state and cancellation
 /// rules can be unit-tested without a UI host. Views read `state` and call `load()`.
 @MainActor @Observable
 public final class CatalogModel {

@@ -1,5 +1,5 @@
 import SwiftUI
-import StarterCore
+import CatalogFeature
 
 struct CatalogView: View {
     @State private var model: CatalogModel
