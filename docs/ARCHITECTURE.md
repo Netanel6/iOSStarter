@@ -4,7 +4,7 @@ MainActor Observable store, CatalogStore. State is loading, loaded, empty or fai
 The store receives a repository and exposes read-only state. A superseded load never
 overwrites a newer result. No global service locator and no credentials in views.
 
-StarterCore is a local Swift package. Its CatalogFeature target holds the sample store and repository contract, and tests live in CatalogFeatureTests.
+StarterCore is a local Swift package with feature targets: CatalogFeature (catalog store, repository contract, errors), SettingsFeature (appearance settings), and DesignSystem (spacing and shared views). Each feature has a test target.
 Demo and URLSession adapters implement the same contract. Data flows repository -> store
 -> view; user actions are sent to the store as intents. Navigation uses typed Hashable values.
 
