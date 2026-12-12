@@ -24,6 +24,8 @@ targets:
     dependencies:
       - package: StarterCore
         product: CatalogFeature
+      - package: StarterCore
+        product: SettingsFeature
 schemes:
   iOSStarter:
     build:
