@@ -1,0 +1,72 @@
+import XCTest
+@testable import StarterCore
+
+private struct StubRepository: CatalogRepository {
+    let result: Result<[CatalogItem], Error>
+    func items() async throws -> [CatalogItem] { try result.get() }
+}
+
+/// Never returns on its own: waits until the calling task is cancelled.
+private struct HangingRepository: CatalogRepository {
+    func items() async throws -> [CatalogItem] {
+        try await Task.sleep(nanoseconds: 60_000_000_000)
+        return []
+    }
+}
+
+private let sampleItems = [CatalogItem(id: "a", title: "A", summary: "first")]
+
+@MainActor
+final class CatalogModelTests: XCTestCase {
+    func testSuccessfulLoadEndsLoaded() async {
+        let model = CatalogModel(repository: StubRepository(result: .success(sampleItems)))
+
+        await model.load()
+
+        XCTAssertEqual(loadedItems(model.state), sampleItems)
+    }
+
+    func testEmptyResultIsLoadedNotFailed() async {
+        let model = CatalogModel(repository: StubRepository(result: .success([])))
+
+        await model.load()
+
+        XCTAssertEqual(loadedItems(model.state), [])
+    }
+
+    func testRepositoryErrorEndsFailed() async {
+        let model = CatalogModel(repository: StubRepository(result: .failure(APIError.status(500))))
+
+        await model.load()
+
+        guard case .failed = model.state else {
+            return XCTFail("Expected .failed, got \(model.state)")
+        }
+    }
+
+    func testCancelledLoadReturnsToIdleNotFailed() async {
+        let model = CatalogModel(repository: HangingRepository())
+
+        let task = Task { await model.load() }
+        task.cancel()
+        await task.value
+
+        guard case .idle = model.state else {
+            return XCTFail("Expected .idle after cancellation, got \(model.state)")
+        }
+    }
+
+    func testDemoRepositoryLoadsSampleItems() async throws {
+        let model = CatalogModel(repository: DemoCatalogRepository())
+
+        await model.load()
+
+        let items = try XCTUnwrap(loadedItems(model.state))
+        XCTAssertFalse(items.isEmpty)
+    }
+
+    private func loadedItems(_ state: CatalogModel.State) -> [CatalogItem]? {
+        if case .loaded(let items) = state { return items }
+        return nil
+    }
+}
