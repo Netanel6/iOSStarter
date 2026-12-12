@@ -13,7 +13,7 @@ struct RootView: View {
     @AppStorage("appearance") private var appearance = "system"
     var body: some View {
         TabView {
-            NavigationStack { CatalogView(repository: repository) }
+            CatalogView(repository: repository)
                 .tabItem { Label("Catalog", systemImage: "square.grid.2x2") }
             NavigationStack {
                 Form {

@@ -14,6 +14,8 @@ public final class CatalogStore {
         }
 
         public var content: Content = .loading
+        /// Navigation state for the catalog stack. Survives reloads.
+        public var path: [CatalogItem] = []
 
         public init() {}
     }
@@ -45,6 +47,11 @@ public final class CatalogStore {
         case .retryTapped:
             await reload()
         }
+    }
+
+    /// Called by the navigation stack on push and pop. Navigation is state, not a one-shot action.
+    public func setPath(_ path: [CatalogItem]) {
+        state.path = path
     }
 
     private func reload() async {
