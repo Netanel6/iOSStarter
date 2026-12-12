@@ -24,11 +24,14 @@ jobs:
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - run: xcodegen --version
       - run: swift test
-      - run: xcodegen generate
-      - uses: actions/upload-artifact@v4
-        with:
-          name: iOSStarter-xcodeproj
-          path: iOSStarter.xcodeproj
+      - name: Check committed project matches project.yml
+        run: |
+          xcodegen generate
+          if [ -n "$(git status --porcelain -- iOSStarter.xcodeproj)" ]; then
+            git status --porcelain -- iOSStarter.xcodeproj
+            echo "iOSStarter.xcodeproj is out of date. Run xcodegen generate and commit the result."
+            exit 1
+          fi
       - run: xcodebuild -project iOSStarter.xcodeproj -scheme iOSStarter -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
       - name: Verify privacy manifest is bundled
         run: |

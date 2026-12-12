@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Renames the app target, scheme, Xcode project name and bundle identifier.
+# Renames the app target, scheme, Xcode project and bundle identifier.
 # Usage: scripts/rename_app.sh NewName com.company.newname
-# Run from the repository root with a clean working tree, then review git diff
-# and regenerate the project with xcodegen generate.
+# Run from the repository root with a clean working tree. It regenerates the committed
+# Xcode project when xcodegen is installed. Review git diff before committing.
 set -euo pipefail
 
 OLD_NAME="iOSStarter"
@@ -37,6 +37,16 @@ for f in "${FILES[@]}"; do
   perl -pi -e "s/\Q$OLD_NAME\E/$NEW_NAME/g; s/\Q$OLD_BUNDLE\E/$NEW_BUNDLE/g" "$f"
 done
 
-echo "Updated ${FILES[*]} to $NEW_NAME and $NEW_BUNDLE."
-echo "Next: review git diff, then run: xcodegen generate"
+# The committed project is named after the target, so replace it with a freshly generated one.
+if [ -d "$OLD_NAME.xcodeproj" ]; then
+  git rm -r -q "$OLD_NAME.xcodeproj"
+fi
+if command -v xcodegen >/dev/null 2>&1; then
+  xcodegen generate
+  git add "$NEW_NAME.xcodeproj"
+  echo "Regenerated and staged $NEW_NAME.xcodeproj."
+else
+  echo "xcodegen is not installed. Install it, run: xcodegen generate, then git add $NEW_NAME.xcodeproj"
+fi
+echo "Updated ${FILES[*]} to $NEW_NAME and $NEW_BUNDLE. Review git diff before committing."
 echo "Package names (StarterCore, CatalogFeature, SettingsFeature, DesignSystem) are not changed."

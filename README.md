@@ -7,11 +7,11 @@ removable offline catalog, appearance settings and macOS CI.
 ## Run on a Mac
 Install Xcode 26.3 or later and select its command-line tools. Apps uploaded to App Store
 Connect must be built with Xcode 26+ and the iOS 26 SDK. CI pins `/Applications/Xcode_26.3.app`
-on macos-15. Install XcodeGen (CI pins 2.49.1; a newer version may generate a different project):
+on macos-15. The Xcode project is committed. After changing project.yml, install XcodeGen (CI pins 2.49.1,
+and a newer version may generate a different project), run `xcodegen generate`, and commit the result.
+CI fails when the committed project is out of date. To install it: `brew install xcodegen`.
 
 ```sh
-brew install xcodegen
-xcodegen generate
 open iOSStarter.xcodeproj
 ```
 
@@ -30,7 +30,7 @@ xcodebuild -project iOSStarter.xcodeproj -scheme iOSStarter -sdk iphonesimulator
 Copy the folder excluding .git, .build and generated Xcode projects. From a clean working tree,
 run `scripts/rename_app.sh NewName com.company.newname`. It updates the app name, scheme,
 bundle identifier and the CI and TestFlight workflows, and leaves package names unchanged.
-Review the diff, then run `xcodegen generate`. Replace the catalog feature and this README's
+Review the diff. With xcodegen installed, the script regenerates and stages the project. Replace the catalog feature and this README's
 product description. Initialize a new Git repository.
 
 DemoCatalogRepository is wired in StarterApp. To use HTTP, inject RemoteCatalogRepository
