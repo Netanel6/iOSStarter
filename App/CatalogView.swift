@@ -7,37 +7,47 @@ struct CatalogView: View {
         _store = State(initialValue: CatalogStore(repository: repository))
     }
     var body: some View {
-        Group {
-            switch store.state.content {
-            case .loading: ProgressView("Loading")
-            case .failed:
-                VStack(spacing: 16) {
-                    ContentUnavailableView("Unable to load", systemImage: "wifi.exclamationmark", description: Text("Please try again."))
-                    Button("Retry") { Task { await store.send(.retryTapped) } }.buttonStyle(.borderedProminent)
-                }
-            case .empty:
-                ContentUnavailableView("No items", systemImage: "tray")
-            case .loaded(let items):
-                List(items) { item in
-                    NavigationLink(value: item) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(item.title).font(.headline)
-                            Text(item.summary).font(.subheadline).foregroundStyle(.secondary)
-                        }.padding(.vertical, 4)
+        NavigationStack(path: pathBinding) {
+            Group {
+                switch store.state.content {
+                case .loading: ProgressView("Loading")
+                case .failed:
+                    VStack(spacing: 16) {
+                        ContentUnavailableView("Unable to load", systemImage: "wifi.exclamationmark", description: Text("Please try again."))
+                        Button("Retry") { Task { await store.send(.retryTapped) } }.buttonStyle(.borderedProminent)
                     }
-                }.refreshable { await store.send(.retryTapped) }
+                case .empty:
+                    ContentUnavailableView("No items", systemImage: "tray")
+                case .loaded(let items):
+                    List(items) { item in
+                        NavigationLink(value: item) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(item.title).font(.headline)
+                                Text(item.summary).font(.subheadline).foregroundStyle(.secondary)
+                            }.padding(.vertical, 4)
+                        }
+                    }.refreshable { await store.send(.retryTapped) }
+                }
             }
+            .navigationTitle("Catalog")
+            .navigationDestination(for: CatalogItem.self) { item in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Image(systemName: "shippingbox").font(.largeTitle).accessibilityHidden(true)
+                        Text(item.summary)
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding()
+                }.navigationTitle(item.title)
+            }
+            .task { await store.send(.appeared) }
         }
-        .navigationTitle("Catalog")
-        .navigationDestination(for: CatalogItem.self) { item in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Image(systemName: "shippingbox").font(.largeTitle).accessibilityHidden(true)
-                    Text(item.summary)
-                }.frame(maxWidth: .infinity, alignment: .leading).padding()
-            }.navigationTitle(item.title)
-        }
-        .task { await store.send(.appeared) }
+    }
+
+    /// SwiftUI writes the stack path on push and pop; the store keeps it as state.
+    private var pathBinding: Binding<[CatalogItem]> {
+        Binding(
+            get: { store.state.path },
+            set: { store.setPath($0) }
+        )
     }
 }
 

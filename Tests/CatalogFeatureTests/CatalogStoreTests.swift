@@ -25,6 +25,17 @@ private let sampleItems = [CatalogItem(id: "a", title: "A", summary: "first")]
 
 @MainActor
 final class CatalogStoreTests: XCTestCase {
+    func testPathIsNavigationStateThatReloadsKeep() async {
+        let store = CatalogStore(repository: StubRepository(result: .success(sampleItems)))
+
+        store.setPath(sampleItems)
+        await store.send(.retryTapped)
+
+        XCTAssertEqual(store.state.path, sampleItems)
+        store.setPath([])
+        XCTAssertEqual(store.state.path, [])
+    }
+
     func testStartsLoading() {
         let store = CatalogStore(repository: StubRepository(result: .success(sampleItems)))
 
