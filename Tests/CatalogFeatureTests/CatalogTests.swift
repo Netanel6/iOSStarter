@@ -1,5 +1,5 @@
 import XCTest
-@testable import StarterCore
+@testable import CatalogFeature
 
 final class CatalogTests: XCTestCase {
     func testDemoHasStableUniqueIdentifiers() async throws {

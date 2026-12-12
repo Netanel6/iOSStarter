@@ -4,7 +4,7 @@ MainActor Observable model. State is idle/loading/loaded/failed; loaded may be e
 The model receives a repository, exposes read-only state, and propagates cancellation
 as idle. No global service locator and no credentials in views.
 
-StarterCore is a local Swift package containing the sample model and repository contract.
+StarterCore is a local Swift package. Its CatalogFeature target holds the sample model and repository contract, and tests live in CatalogFeatureTests.
 Demo and URLSession adapters implement the same contract. Data flows repository -> model
 -> view; user actions call model methods. Navigation uses typed Hashable values.
 
