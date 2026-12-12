@@ -2,32 +2,30 @@ import SwiftUI
 import CatalogFeature
 
 struct CatalogView: View {
-    @State private var model: CatalogModel
+    @State private var store: CatalogStore
     init(repository: any CatalogRepository) {
-        _model = State(initialValue: CatalogModel(repository: repository))
+        _store = State(initialValue: CatalogStore(repository: repository))
     }
     var body: some View {
         Group {
-            switch model.state {
-            case .idle, .loading: ProgressView("Loading")
+            switch store.state.content {
+            case .loading: ProgressView("Loading")
             case .failed:
                 VStack(spacing: 16) {
                     ContentUnavailableView("Unable to load", systemImage: "wifi.exclamationmark", description: Text("Please try again."))
-                    Button("Retry") { Task { await model.load() } }.buttonStyle(.borderedProminent)
+                    Button("Retry") { Task { await store.send(.retryTapped) } }.buttonStyle(.borderedProminent)
                 }
+            case .empty:
+                ContentUnavailableView("No items", systemImage: "tray")
             case .loaded(let items):
-                if items.isEmpty {
-                    ContentUnavailableView("No items", systemImage: "tray")
-                } else {
-                    List(items) { item in
-                        NavigationLink(value: item) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(item.title).font(.headline)
-                                Text(item.summary).font(.subheadline).foregroundStyle(.secondary)
-                            }.padding(.vertical, 4)
-                        }
-                    }.refreshable { await model.load() }
-                }
+                List(items) { item in
+                    NavigationLink(value: item) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(item.title).font(.headline)
+                            Text(item.summary).font(.subheadline).foregroundStyle(.secondary)
+                        }.padding(.vertical, 4)
+                    }
+                }.refreshable { await store.send(.retryTapped) }
             }
         }
         .navigationTitle("Catalog")
@@ -39,7 +37,7 @@ struct CatalogView: View {
                 }.frame(maxWidth: .infinity, alignment: .leading).padding()
             }.navigationTitle(item.title)
         }
-        .task { if case .idle = model.state { await model.load() } }
+        .task { await store.send(.appeared) }
     }
 }
 
