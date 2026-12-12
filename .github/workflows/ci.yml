@@ -31,3 +31,13 @@ jobs:
           app=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -name 'iOSStarter.app' -path '*Debug-iphonesimulator*' | head -1)
           test -n "$app"
           plutil -lint "$app/PrivacyInfo.xcprivacy"
+  format:
+    runs-on: macos-15
+    env:
+      XCODE_APP: /Applications/Xcode_26.3.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select pinned Xcode
+        run: sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+      - name: Check Swift formatting
+        run: xcrun swift-format lint --strict --recursive App Sources Tests
