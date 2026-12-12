@@ -6,7 +6,7 @@ It runs only by hand (`workflow_dispatch`). It has not been run yet.
 ## What you must provide
 1. An Apple Developer Program membership.
 2. The Team ID, from the Membership page in the Apple Developer account. Store it as the secret `APPLE_TEAM_ID`.
-3. A final bundle identifier. The placeholder `com.example.iosstarter` in `project.yml` must be replaced first. Register the same identifier in App Store Connect.
+3. A final bundle identifier. Set it with `scripts/rename_app.sh` (or edit `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`); the placeholder is `com.example.iosstarter`. Register the same identifier in App Store Connect.
 4. An App Store Connect API key with the App Manager or Admin role. Store these as secrets:
    - `ASC_KEY_ID`: the key ID.
    - `ASC_ISSUER_ID`: the issuer ID shown on the Keys page.

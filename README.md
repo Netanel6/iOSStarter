@@ -27,10 +27,11 @@ xcodebuild -project iOSStarter.xcodeproj -scheme iOSStarter -sdk iphonesimulator
 ```
 
 ## Adopt
-Copy the folder excluding .git, .build and generated Xcode projects. Change the name,
-scheme and bundle identifier in project.yml; regenerate the project. Update CI's project
-and scheme arguments. Replace the catalog feature and this README's product description.
-Initialize a new Git repository. There is no automatic rename script in this version.
+Copy the folder excluding .git, .build and generated Xcode projects. From a clean working tree,
+run `scripts/rename_app.sh NewName com.company.newname`. It updates the app name, scheme,
+bundle identifier and the CI and TestFlight workflows, and leaves package names unchanged.
+Review the diff, then run `xcodegen generate`. Replace the catalog feature and this README's
+product description. Initialize a new Git repository.
 
 DemoCatalogRepository is wired in StarterApp. To use HTTP, inject RemoteCatalogRepository
 with a complete HTTPS endpoint returning an array of {id,title,summary}. Errors never
