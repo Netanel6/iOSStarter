@@ -34,14 +34,20 @@ final class CatalogModelTests: XCTestCase {
         XCTAssertEqual(loadedItems(model.state), [])
     }
 
-    func testRepositoryErrorEndsFailed() async {
-        let model = CatalogModel(repository: StubRepository(result: .failure(APIError.status(500))))
+    func testRepositoryErrorEndsFailedWithSameError() async {
+        let model = CatalogModel(repository: StubRepository(result: .failure(CatalogError.server)))
 
         await model.load()
 
-        guard case .failed = model.state else {
-            return XCTFail("Expected .failed, got \(model.state)")
-        }
+        XCTAssertEqual(failure(model.state), .server)
+    }
+
+    func testUnexpectedErrorMapsToUnknownFailure() async {
+        let model = CatalogModel(repository: StubRepository(result: .failure(URLError(.badURL))))
+
+        await model.load()
+
+        XCTAssertEqual(failure(model.state), .unknown)
     }
 
     func testCancelledLoadReturnsToIdleNotFailed() async {
@@ -63,6 +69,11 @@ final class CatalogModelTests: XCTestCase {
 
         let items = try XCTUnwrap(loadedItems(model.state))
         XCTAssertFalse(items.isEmpty)
+    }
+
+    private func failure(_ state: CatalogModel.State) -> CatalogError? {
+        if case .failed(let error) = state { return error }
+        return nil
     }
 
     private func loadedItems(_ state: CatalogModel.State) -> [CatalogItem]? {

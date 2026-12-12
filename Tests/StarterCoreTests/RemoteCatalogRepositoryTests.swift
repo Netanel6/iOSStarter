@@ -71,41 +71,66 @@ final class RemoteCatalogRepositoryTests: XCTestCase {
         XCTAssertEqual(request.timeoutInterval, 30)
     }
 
-    func testNon2xxStatusThrowsStatusError() async throws {
-        for status in [404, 500] {
+    func testStatusCodesMapToActionableErrors() async throws {
+        let cases: [(Int, CatalogError)] = [
+            (401, .unauthorized),
+            (403, .unauthorized),
+            (404, .notFound),
+            (400, .rejected),
+            (422, .rejected),
+            (500, .server),
+            (503, .server),
+        ]
+        for (status, expected) in cases {
             StubURLProtocol.handler = { [self] _ in (response(status: status), Data()) }
             let repository = try RemoteCatalogRepository(endpoint: endpoint, session: makeSession())
 
-            do {
-                _ = try await repository.items()
-                XCTFail("Expected status \(status) to throw")
-            } catch let APIError.status(code) {
-                XCTAssertEqual(code, status)
-            }
+            await assertThrows(expected, status: status) { try await repository.items() }
         }
     }
 
-    func testMalformedJSONThrowsDecodingError() async throws {
+    func testMalformedJSONMapsToInvalidData() async throws {
         StubURLProtocol.handler = { [self] _ in (response(status: 200), Data("not json".utf8)) }
         let repository = try RemoteCatalogRepository(endpoint: endpoint, session: makeSession())
 
-        do {
-            _ = try await repository.items()
-            XCTFail("Expected malformed JSON to throw")
-        } catch is DecodingError {
-            // Expected: errors must surface, never fall back to demo data.
-        }
+        await assertThrows(.invalidData) { try await repository.items() }
     }
 
-    func testTransportErrorIsPropagated() async throws {
+    func testTransportErrorMapsToNetwork() async throws {
         StubURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        let repository = try RemoteCatalogRepository(endpoint: endpoint, session: makeSession())
+
+        await assertThrows(.network) { try await repository.items() }
+    }
+
+    func testCancelledRequestPropagatesCancellationNotAnError() async throws {
+        StubURLProtocol.handler = { _ in throw URLError(.cancelled) }
         let repository = try RemoteCatalogRepository(endpoint: endpoint, session: makeSession())
 
         do {
             _ = try await repository.items()
-            XCTFail("Expected transport error to throw")
-        } catch let error as URLError {
-            XCTAssertEqual(error.code, .notConnectedToInternet)
+            XCTFail("Expected cancellation to throw")
+        } catch is CancellationError {
+            // Expected: cancellation is not a user-facing failure.
+        } catch {
+            XCTFail("Expected CancellationError, got \(error)")
+        }
+    }
+
+    private func assertThrows(
+        _ expected: CatalogError,
+        status: Int? = nil,
+        file: StaticString = #filePath,
+        line: UInt = #line,
+        _ operation: () async throws -> [CatalogItem]
+    ) async {
+        do {
+            _ = try await operation()
+            XCTFail("Expected \(expected) to be thrown", file: file, line: line)
+        } catch let error as CatalogError {
+            XCTAssertEqual(error, expected, "status \(status.map(String.init) ?? "-")", file: file, line: line)
+        } catch {
+            XCTFail("Expected CatalogError.\(expected), got \(error)", file: file, line: line)
         }
     }
 }

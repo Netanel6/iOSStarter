@@ -8,7 +8,7 @@ public final class CatalogModel {
         case idle
         case loading
         case loaded([CatalogItem])
-        case failed
+        case failed(CatalogError)
     }
 
     public private(set) var state: State = .idle
@@ -25,8 +25,10 @@ public final class CatalogModel {
             state = .loaded(items)
         } catch is CancellationError {
             state = .idle
+        } catch let error as CatalogError {
+            state = Task.isCancelled ? .idle : .failed(error)
         } catch {
-            state = Task.isCancelled ? .idle : .failed
+            state = Task.isCancelled ? .idle : .failed(.unknown)
         }
     }
 }
