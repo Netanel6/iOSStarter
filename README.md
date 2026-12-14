@@ -7,9 +7,8 @@ removable offline catalog, appearance settings and macOS CI.
 ## Run on a Mac
 Install Xcode 26.3 or later and select its command-line tools. Apps uploaded to App Store
 Connect must be built with Xcode 26+ and the iOS 26 SDK. CI pins `/Applications/Xcode_26.3.app`
-on macos-15. The Xcode project is committed. After changing project.yml, install XcodeGen (CI pins 2.49.1,
-and a newer version may generate a different project), run `xcodegen generate`, and commit the result.
-CI fails when the committed project is out of date. To install it: `brew install xcodegen`.
+on macos-15. The Xcode project `iOSStarter.xcodeproj` is the source of truth. Edit it in Xcode and commit the result.
+There is no project generator (XcodeGen was removed).
 
 ```sh
 open iOSStarter.xcodeproj
@@ -22,16 +21,14 @@ No backend, credentials or signing account is needed for the simulator demo.
 ## Validate
 ```sh
 swift test
-xcodegen generate
 xcodebuild -project iOSStarter.xcodeproj -scheme iOSStarter -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
 ## Adopt
 Copy the folder excluding .git, .build and generated Xcode projects. From a clean working tree,
-run `scripts/rename_app.sh NewName com.company.newname`. It updates the app name, scheme,
-bundle identifier and the CI and TestFlight workflows, and leaves package names unchanged.
-Review the diff. With xcodegen installed, the script regenerates and stages the project. Replace the catalog feature and this README's
-product description. Initialize a new Git repository.
+run `scripts/rename_app.sh NewName com.company.newname`. It updates the app name, project, scheme,
+bundle identifier and the CI and TestFlight workflows by editing the committed project directly, and leaves package names unchanged.
+Review the diff. Replace the catalog feature and this README's product description. Initialize a new Git repository.
 
 DemoCatalogRepository is wired in StarterApp. To use HTTP, inject RemoteCatalogRepository
 with a complete HTTPS endpoint returning an array of {id,title,summary}. Errors never

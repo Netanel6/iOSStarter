@@ -1,6 +1,6 @@
 # Optional Firebase integration
 The generic starter has no Firebase dependency and works offline.
-For a product, add the official firebase-ios-sdk Swift package to project.yml and select
+For a product, add the official firebase-ios-sdk Swift package in Xcode (File > Add Package Dependencies) and select
 only required products (FirebaseAuth, FirebaseFirestore, FirebaseStorage).
 Add the product's GoogleService-Info.plist locally, include it in the generated app target,
 and configure Firebase once at app startup before constructing adapters.
